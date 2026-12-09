@@ -8,6 +8,30 @@
 #include <occa/internal/io.hpp>
 
 namespace occa {
+  namespace {
+    // Architecture libocca was compiled for, which is also the architecture of
+    // any host binary it can load
+    std::string hostArchitecture() {
+#if defined(__x86_64__) || defined(_M_X64)
+      return "x86_64";
+#elif defined(__aarch64__) || defined(_M_ARM64)
+      return "aarch64";
+#elif defined(__powerpc64__) && defined(__LITTLE_ENDIAN__)
+      return "ppc64le";
+#elif defined(__powerpc64__)
+      return "ppc64";
+#elif defined(__riscv) && (__riscv_xlen == 64)
+      return "riscv64";
+#elif defined(__i386__) || defined(_M_IX86)
+      return "x86";
+#elif defined(__arm__) || defined(_M_ARM)
+      return "arm";
+#else
+      return "unknown";
+#endif
+    }
+  }
+
   modeDevice_t::modeDevice_t(const occa::json &properties_) :
     mode((std::string) properties_["mode"]),
     properties(properties_),
@@ -97,7 +121,11 @@ namespace occa {
   }
 
   hash_t modeDevice_t::versionedHash() const {
+    // Cached kernels include host binaries in every mode (launcher kernels in
+    // the device modes), so a cache shared between nodes with different host
+    // architectures (e.g. x86_64 and aarch64) must keep their kernels separate
     return (occa::hash(settings()["version"])
+            ^ occa::hash("host architecture: " + hostArchitecture())
             ^ hash());
   }
 
