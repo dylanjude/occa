@@ -193,8 +193,8 @@ namespace occa {
                            ? ((cuda::device*) device.getModeDevice())->cuDevice
                            : CU_DEVICE_CPU);
 
-#if CUDA_VERSION >= 11020
-      // CUDA 11.2+ replaced the CUdevice argument with a CUmemLocation
+#if CUDA_VERSION >= 13000
+      // CUDA 13+ replaced the CUdevice argument with a CUmemLocation
       CUmemLocation location;
       location.type = (device.mode() == "CUDA")
         ? CU_MEM_LOCATION_TYPE_DEVICE
@@ -238,8 +238,8 @@ namespace occa {
                            ? ((cuda::device*) device.getModeDevice())->cuDevice
                            : CU_DEVICE_CPU);
       occa::stream stream = device.getStream();
-#if CUDA_VERSION >= 11020
-      // CUDA 11.2+ replaced the CUdevice argument with a CUmemLocation plus flags
+#if CUDA_VERSION >= 13000
+      // CUDA 13+ replaced the CUdevice argument with a CUmemLocation plus flags
       CUmemLocation location;
       location.type = (device.mode() == "CUDA")
         ? CU_MEM_LOCATION_TYPE_DEVICE
