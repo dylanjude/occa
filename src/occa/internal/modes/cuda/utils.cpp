@@ -6,6 +6,7 @@
 #include <occa/internal/utils/sys.hpp>
 #include <occa/internal/modes/cuda/device.hpp>
 #include <occa/internal/modes/cuda/memory.hpp>
+#include <occa/internal/modes/cuda/stream.hpp>
 #include <occa/internal/modes/cuda/utils.hpp>
 
 namespace occa {
@@ -237,7 +238,10 @@ namespace occa {
       CUdevice cuDevice = ((device.mode() == "CUDA")
                            ? ((cuda::device*) device.getModeDevice())->cuDevice
                            : CU_DEVICE_CPU);
-      occa::stream stream = device.getStream();
+      // When prefetching to the host, [device] doesn't have a CUDA stream
+      occa::stream stream = ((device.mode() == "CUDA")
+                             ? device.getStream()
+                             : mem.getDevice().getStream());
 #if CUDA_VERSION >= 13000
       // CUDA 13+ replaced the CUdevice argument with a CUmemLocation plus flags
       CUmemLocation location;
@@ -251,13 +255,13 @@ namespace occa {
                                          (size_t) bytes_,
                                          location,
                                          0,
-                                         *((CUstream*) stream.getModeStream())) );
+                                         ((cuda::stream*) stream.getModeStream())->cuStream) );
 #else
       OCCA_CUDA_ERROR("Prefetching unified memory",
                       cuMemPrefetchAsync(((cuda::memory*) mem.getModeMemory())->cuPtr,
                                          (size_t) bytes_,
                                          cuDevice,
-                                         *((CUstream*) stream.getModeStream())) );
+                                         ((cuda::stream*) stream.getModeStream())->cuStream) );
 #endif
 #else
       OCCA_FORCE_ERROR("CUDA version ["
