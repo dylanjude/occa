@@ -998,7 +998,21 @@ namespace occa {
 #endif
     }
 
-    void runFunction(functionPtr_t f, const int argc, void **args) {
+    // Calls a function pointer as [void (*)(void*, void*, ...)] with the exact
+    // argument count rather than through the variadic [functionPtr_t].
+    // Kernels aren't variadic, and some ABIs (e.g. Apple arm64) pass variadic
+    // arguments differently from named ones.
+    struct nonVariadicFunction {
+      functionPtr_t ptr;
+
+      template <class ...Args>
+      void operator () (Args ...args) const {
+        reinterpret_cast<void (*)(Args...)>(ptr)(args...);
+      }
+    };
+
+    void runFunction(functionPtr_t function, const int argc, void **args) {
+      const nonVariadicFunction f{function};
 #include "codegen/runFunction.cpp_codegen"
     }
 
