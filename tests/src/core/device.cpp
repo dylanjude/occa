@@ -4,15 +4,23 @@
 void testProperties();
 void testWrapMemory();
 void testUnwrap();
+void testUuid();
 void testMemoryStats();
 
 int main(const int argc, const char **argv) {
   testProperties();
   testWrapMemory();
   testUnwrap();
+  testUuid();
   testMemoryStats();
 
   return 0;
+}
+
+void testUuid() {
+  // Not available for uninitialized devices or host modes
+  ASSERT_EQ(occa::device().uuid(), "");
+  ASSERT_EQ(occa::device({{"mode", "Serial"}}).uuid(), "");
 }
 
 void testMemoryStats() {

@@ -212,6 +212,12 @@ namespace occa {
     return str;
   }
 
+  // Formats the 16-byte UUID given by GPU drivers, matching the vendor tools:
+  //   - Binary UUID (NVIDIA)          -> GPU-01234567-89ab-cdef-0123-456789abcdef
+  //   - 16 hex digits as text (AMD)   -> GPU-0123456789abcdef
+  // Returns an empty string if the driver reported a placeholder UUID
+  std::string formatDeviceUuid(const char (&bytes)[16]);
+
   template <class TM>
   void fromHex(const std::string &str,
                TM *out,

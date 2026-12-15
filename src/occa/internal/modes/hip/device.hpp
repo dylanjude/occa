@@ -31,6 +31,8 @@ namespace occa {
 
       hash_t kernelHash(const occa::json &props) const override;
 
+      std::string uuid() const override;
+
       lang::okl::withLauncher* createParser(const occa::json &props) const override;
 
       //---[ Stream ]-------------------

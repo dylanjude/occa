@@ -312,6 +312,28 @@ namespace occa {
      */
     const std::string& name() const;
 
+    /**
+     * @startDoc{uuid}
+     *
+     * Description:
+     *   Returns an identifier for the physical device, which can be used to tell
+     *   apart devices of the same model (e.g. the GPUs used by each MPI rank).
+     *   It isn't part of [[device.hash]], so it doesn't affect kernel caching.
+     *
+     *   The format follows the vendor tools, for example
+     *   `GPU-01234567-89ab-cdef-0123-456789abcdef` in CUDA mode and
+     *   `GPU-0123456789abcdef` in HIP mode.
+     *   Multi-Instance GPU (MIG) instances have their own UUID with CUDA 11.4+,
+     *   but are still prefixed with `GPU-` rather than `MIG-`.
+     *
+     * Returns:
+     *   The UUID string, or an empty string if it isn't available.
+     *   Only CUDA and HIP (5.2+) modes currently provide one.
+     *
+     * @endDoc
+     */
+    std::string uuid() const;
+
     const occa::json& kernelProperties() const;
     occa::json kernelProperties(const occa::json &additionalProps) const;
 
@@ -328,6 +350,10 @@ namespace occa {
      *   Gets the [[hash|hash_t]] of the device.
      *   Two devices should have the same hash if they point to the same hardware device
      *   and setup with the same properties.
+     *
+     *   The hash is used to cache kernels, so different devices with the same
+     *   architecture can also share a hash.
+     *   Use [[device.uuid]] to identify a physical device.
      *
      * Returns:
      *   The device [[hash|hash_t]]

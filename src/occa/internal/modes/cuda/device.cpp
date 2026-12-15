@@ -1,6 +1,7 @@
 #include <occa/core/base.hpp>
 #include <occa/internal/utils/env.hpp>
 #include <occa/internal/utils/misc.hpp>
+#include <occa/internal/utils/string.hpp>
 #include <occa/internal/utils/sys.hpp>
 #include <occa/internal/modes/cuda/device.hpp>
 #include <occa/internal/modes/cuda/kernel.hpp>
@@ -109,6 +110,19 @@ namespace occa {
         ^ props["kernel/include_occa"]
         ^ props["kernel/link_occa"]
       );
+    }
+
+    std::string device::uuid() const {
+      CUuuid cuUuid;
+#if CUDA_VERSION >= 11040
+      // Unlike the original, v2 distinguishes MIG instances of the same GPU
+      OCCA_CUDA_ERROR("Device: Getting UUID",
+                      cuDeviceGetUuid_v2(&cuUuid, cuDevice));
+#else
+      OCCA_CUDA_ERROR("Device: Getting UUID",
+                      cuDeviceGetUuid(&cuUuid, cuDevice));
+#endif
+      return formatDeviceUuid(cuUuid.bytes);
     }
 
     lang::okl::withLauncher* device::createParser(const occa::json &props) const {

@@ -190,6 +190,12 @@ namespace occa {
             : noName);
   }
 
+  std::string device::uuid() const {
+    return (modeDevice
+            ? modeDevice->uuid()
+            : "");
+  }
+
   const occa::json& device::kernelProperties() const {
     assertInitialized();
     return (const occa::json&) modeDevice->properties["kernel"];

@@ -17,7 +17,10 @@
 
 #define OCCA_DEFAULT_MEM_BYTE_ALIGN 32
 
-// Defined in this fork to signal availability of device.name() and device.memoryFree()
-#define OCCA_FORK_EXTENSIONS 1
+// Version of the API extensions in this fork, undefined in upstream OCCA.
+// Increment it when adding to the public API:
+//   1: device.name(), device.memoryFree()
+//   2: device.uuid()
+#define OCCA_FORK_EXTENSIONS 2
 
 #endif

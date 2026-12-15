@@ -413,6 +413,31 @@ namespace occa {
 
     return ss.str();
   }
+
+  std::string formatDeviceUuid(const char (&bytes)[16]) {
+    static const std::string hexDigits = "0123456789abcdefABCDEF";
+
+    const std::string raw(bytes, 16);
+    const std::string text = raw.substr(0, raw.find('\0'));
+
+    // ROCm reports "XX" for GPUs without a unique id
+    if ((raw == std::string(16, '\0')) ||
+        (raw == ("XX" + std::string(14, '\0')))) {
+      return "";
+    }
+
+    if ((text.size() == 16) &&
+        (text.find_first_not_of(hexDigits) == std::string::npos)) {
+      return "GPU-" + text;
+    }
+
+    const std::string hex = toHex(bytes);
+    return ("GPU-" + hex.substr(0, 8)
+            + '-' + hex.substr(8, 4)
+            + '-' + hex.substr(12, 4)
+            + '-' + hex.substr(16, 4)
+            + '-' + hex.substr(20));
+  }
   //====================================
 
   //---[ Color Strings ]----------------

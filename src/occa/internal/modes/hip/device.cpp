@@ -2,6 +2,7 @@
 #include <occa/internal/io/output.hpp>
 #include <occa/internal/utils/env.hpp>
 #include <occa/internal/utils/misc.hpp>
+#include <occa/internal/utils/string.hpp>
 #include <occa/internal/utils/sys.hpp>
 #include <occa/internal/modes/hip/device.hpp>
 #include <occa/internal/modes/hip/kernel.hpp>
@@ -95,6 +96,18 @@ namespace occa {
         ^ props["kernel/include_occa"]
         ^ props["kernel/link_occa"]
       );
+    }
+
+    std::string device::uuid() const {
+      // hipDeviceGetUuid was added in HIP 5.2
+#if !defined(HIP_VERSION) || (HIP_VERSION >= 50200000)
+      hipUUID hipUuid;
+      OCCA_HIP_ERROR("Device: Getting UUID",
+                     hipDeviceGetUuid(&hipUuid, hipDevice));
+      return formatDeviceUuid(hipUuid.bytes);
+#else
+      return "";
+#endif
     }
 
     lang::okl::withLauncher* device::createParser(const occa::json &props) const {

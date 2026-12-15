@@ -14,6 +14,7 @@ void testCaseMethods();
 void testString();
 void testMatchEnds();
 void testHex();
+void testFormatDeviceUuid();
 void testJoin();
 void testColors();
 
@@ -26,6 +27,7 @@ int main(const int argc, const char **argv) {
   testString();
   testMatchEnds();
   testHex();
+  testFormatDeviceUuid();
   testJoin();
   testColors();
 
@@ -161,6 +163,31 @@ void testHex() {
             "4 TB");
   ASSERT_EQ(stringifyBytes(1L << 52),
             "4096 TB");
+}
+
+void testFormatDeviceUuid() {
+  // NVIDIA: Binary, including bytes with the high bit set
+  const char binary[16] = {
+    0x01, 0x23, 0x45, 0x67, (char) 0x89, (char) 0xab, (char) 0xcd, (char) 0xef,
+    0x00, 0x11, 0x22, 0x33, (char) 0xfc, (char) 0xfd, (char) 0xfe, (char) 0xff
+  };
+  ASSERT_EQ(formatDeviceUuid(binary),
+            "GPU-01234567-89ab-cdef-0011-2233fcfdfeff");
+
+  // AMD: Text without a null terminator
+  const char text[16] = {
+    '0', '1', '2', '3', '4', '5', '6', '7',
+    '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
+  };
+  ASSERT_EQ(formatDeviceUuid(text),
+            "GPU-0123456789abcdef");
+
+  // Placeholders
+  const char empty[16] = {};
+  ASSERT_EQ(formatDeviceUuid(empty), "");
+
+  const char noUniqueId[16] = {'X', 'X'};
+  ASSERT_EQ(formatDeviceUuid(noUniqueId), "");
 }
 
 void testJoin() {
